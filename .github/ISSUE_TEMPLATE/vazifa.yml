@@ -1,0 +1,38 @@
+name: Vazifa
+description: Dasturchiga beriladigan yangi vazifa
+title: "[Vazifa] "
+body:
+  - type: textarea
+    id: maqsad
+    attributes:
+      label: Maqsad
+      description: Nima qilinadi va nima uchun kerak
+    validations:
+      required: true
+  - type: textarea
+    id: talablar
+    attributes:
+      label: Talablar
+      description: Har qatorda tekshirsa bo'ladigan bitta talab
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Branch nomi
+      placeholder: feature/ali/player-movement
+    validations:
+      required: true
+  - type: input
+    id: muddat
+    attributes:
+      label: Muddat
+      placeholder: 30.12.2026
+  - type: textarea
+    id: qoshimcha
+    attributes:
+      label: Qo'shimcha
+      description: Havola, rasm, namuna

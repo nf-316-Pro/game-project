@@ -1,0 +1,21 @@
+# Godot keshi: har kompyuterda o'zi qayta yaratiladi
+.godot/
+
+# Tayyor o'yin fayllari git'ga kirmaydi, ularni CI yig'adi
+build/
+*.exe
+*.pck
+*.zip
+
+# Sirlar
+.env
+*.env
+
+# Operatsion tizim va muharrir fayllari
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python keshi
+__pycache__/
