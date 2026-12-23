@@ -1,0 +1,10 @@
+; Godot sozlamalar fayli. Uni qo'lda emas, Godot muharriridagi Project Settings orqali o'zgartiring.
+
+config_version=5
+
+[application]
+
+config/name="NF-316 Pro o'yini"
+config/version="0.1.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7")

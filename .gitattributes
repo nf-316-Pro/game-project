@@ -1,0 +1,17 @@
+# Matn fayllarida qator oxiri hamma kompyuterda bir xil: LF
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Bu fayllar matn emas, git ularni o'zgartirmaydi
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.glb binary
+*.blend binary
