@@ -1,0 +1,107 @@
+# CI yashil bo'lgan PR'ni AI o'qiydi va fikrini yozadi. AI tasdiqlamaydi va birlashtirmaydi.
+#
+# Xavfsizlik:
+# - Bu fayl doim main'dan ishlaydi (workflow_run), PR'dagi o'zgartirilgan nusxasi emas.
+# - PR kodi ishga tushirilmaydi va yuklab olinmaydi, uning farqi faqat matn sifatida o'qiladi.
+# - Sirlar «ai-review» environment'ida, u faqat main uchun ochiq.
+name: AI tekshiruvi
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+# Shu branch'ga yangi commit kelsa, eskisining tekshiruvi to'xtatiladi.
+concurrency:
+  group: ai-review-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  review:
+    name: AI tekshiruvi
+    # Faqat shu repo'dagi (fork emas) va CI'dan o'tgan PR'lar.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: ai-review
+      deployment: false
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    env:
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      # Faqat main'dagi ishonchli skriptlar olinadi.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Natija papkasi
+        run: echo "REVIEW_DIR=$RUNNER_TEMP/ai-review" >> "$GITHUB_ENV"
+
+      - name: PR ma'lumotini yig'ish
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/ai_prepare.py
+
+      - name: Claude Code'ni o'rnatish
+        if: steps.prepare.outputs.ask_ai == 'true'
+        run: .github/scripts/install_claude.sh
+
+      # --tools "" hamma vositani o'chiradi: Claude fayl ocha olmaydi, buyruq bajara olmaydi va
+      # internetga chiqa olmaydi. Diff ichidagi yashirin buyruq uni aldasa ham, qo'lidan ish kelmaydi.
+      # Xato bilan tugasa, answer.json yaratilmaydi va keyingi qadam check'ni qizil qiladi.
+      - name: Claude tekshiruvi
+        if: steps.prepare.outputs.ask_ai == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          DISABLE_AUTOUPDATER: "1"
+        run: |
+          rules="$GITHUB_WORKSPACE/.github/ai-review"
+          mkdir -p "$RUNNER_TEMP/bosh-papka" && cd "$RUNNER_TEMP/bosh-papka"
+          if timeout 600 claude -p \
+              --model sonnet \
+              --tools "" \
+              --strict-mcp-config \
+              --no-session-persistence \
+              --system-prompt-file "$rules/instructions.md" \
+              --json-schema "$(cat "$rules/schema.json")" \
+              --output-format json \
+              < "$REVIEW_DIR/prompt.txt" > "$REVIEW_DIR/raw.json"; then
+            mv "$REVIEW_DIR/raw.json" "$REVIEW_DIR/answer.json"
+          else
+            echo "Claude xato bilan tugadi:"
+            head -c 1000 "$REVIEW_DIR/raw.json"
+          fi
+
+      # Check va izoh shu App nomidan qo'yiladi: ruleset faqat uning «ai-review» check'ini qabul
+      # qiladi. Shuning uchun boshqa workflow yasagan shu nomli yashil check hisobga olinmaydi.
+      - name: GitHub App tokeni
+        id: app-token
+        if: ${{ !cancelled() && steps.prepare.outputs.skip != 'true' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.AI_REVIEW_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AI_REVIEW_APP_PRIVATE_KEY }}
+          permission-checks: write
+          permission-pull-requests: write
+
+      - name: Natijani e'lon qilish
+        if: ${{ !cancelled() && steps.prepare.outputs.skip != 'true' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: python3 .github/scripts/ai_publish.py | tee -a "$GITHUB_STEP_SUMMARY"

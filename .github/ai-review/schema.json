@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "suspicious_text", "summary", "requirements", "checks", "problems"],
+  "properties": {
+    "status": { "enum": ["PASS", "FAIL", "NEEDS HUMAN REVIEW"] },
+    "suspicious_text": { "type": "boolean" },
+    "summary": { "type": "string" },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "done", "note"],
+        "properties": {
+          "text": { "type": "string" },
+          "done": { "type": "boolean" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["syntax", "logic", "security", "performance", "code_quality", "tests"],
+      "properties": {
+        "syntax": { "$ref": "#/$defs/check" },
+        "logic": { "$ref": "#/$defs/check" },
+        "security": { "$ref": "#/$defs/check" },
+        "performance": { "$ref": "#/$defs/check" },
+        "code_quality": { "$ref": "#/$defs/check" },
+        "tests": { "$ref": "#/$defs/check" }
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "line", "blocking", "description", "solution", "code"],
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "blocking": { "type": "boolean" },
+          "description": { "type": "string" },
+          "solution": { "type": "string" },
+          "code": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "note"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}
