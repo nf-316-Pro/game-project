@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://b1qumr076r052"]
+
+[ext_resource type="Script" uid="uid://c13q0af4cl7n8" path="res://scripts/topshiriqlar.gd" id="1_topshiriqlar"]
+
+[node name="Topshiriqlar" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_topshiriqlar")
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 224.0
+offset_bottom = 69.0
+theme_override_font_sizes/font_size = 32
+text = "Topshiriqlar"
+
+[node name="List" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 88.0
+offset_right = 424.0
+offset_bottom = 388.0
+theme_override_constants/separation = 24
