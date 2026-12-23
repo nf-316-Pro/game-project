@@ -85,7 +85,9 @@ jobs:
             mv "$REVIEW_DIR/raw.json" "$REVIEW_DIR/answer.json"
           else
             echo "Claude xato bilan tugadi:"
-            head -c 1000 "$REVIEW_DIR/raw.json"
+            # Faqat xato kodi va matni. Bu JSON bo'lmasa, boshi borligicha chiqadi.
+            jq -r '"\(.api_error_status // "kodsiz"): \(.result)"' "$REVIEW_DIR/raw.json" \
+              || head -c 1000 "$REVIEW_DIR/raw.json"
           fi
 
       # Check va izoh shu App nomidan qo'yiladi: ruleset faqat uning «ai-review» check'ini qabul
