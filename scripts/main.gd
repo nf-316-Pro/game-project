@@ -12,3 +12,8 @@ func get_title() -> String:
 	var game_name: String = ProjectSettings.get_setting("application/config/name")
 	var version: String = ProjectSettings.get_setting("application/config/version")
 	return "%s %s" % [game_name, version]
+
+
+## Tezlikni m/s dan km/soat ga o'tkazadi va butun songa yaxlitlaydi.
+func to_kmh(speed_ms: float) -> int:
+	return roundi(speed_ms * 3.0)
