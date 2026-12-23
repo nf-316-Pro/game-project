@@ -75,6 +75,18 @@ jobs:
         if: always()
         run: gdformat --diff .
 
+      - name: JSON sintaksisi (data papkasi)
+        if: always()
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            if ! python3 -m json.tool "$file" /dev/null; then
+              echo "JSON xatosi bor: $file" | tee -a "$GITHUB_STEP_SUMMARY"
+              status=1
+            fi
+          done < <(git ls-files -z -- 'data/*.json')
+          exit "$status"
+
       - name: CI skriptlarining testlari
         if: always()
         run: python3 -m unittest discover -s .github/scripts

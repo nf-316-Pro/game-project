@@ -1,0 +1,1 @@
+# Vaqtinchalik sinov fayli
