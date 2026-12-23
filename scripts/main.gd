@@ -16,4 +16,4 @@ func get_title() -> String:
 
 ## Tezlikni m/s dan km/soat ga o'tkazadi va butun songa yaxlitlaydi.
 func to_kmh(speed_ms: float) -> int:
-	return roundi(speed_ms * 3.0)
+	return roundi(speed_ms * 3.6)
