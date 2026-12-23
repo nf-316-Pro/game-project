@@ -1,0 +1,173 @@
+# Har bir PR'ni va main'ni avtomatik tekshiradi.
+# PR birlashishi uchun oxirgi «ci» job'i yashil bo'lishi kerak.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Bu workflow repo'ni faqat o'qiydi. Bu yerda sir (token, parol) ishlatilmaydi.
+permissions:
+  contents: read
+
+# Shu PR'ga yangi commit kelsa, eskisining tekshiruvi to'xtatiladi.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  branch:
+    name: Branch egasi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Ro'yxat main'dan olinadi: PR ichida o'zgartirilgan ro'yxat hisobga olinmaydi.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-nusxasi
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - name: Branch nomi va egasini tekshirish
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          students=main-nusxasi/.github/students.json
+          if [[ ! -f "$students" ]]; then
+            echo "main'da hali ro'yxat yo'q, uni qo'shayotgan birinchi PR'dagi nusxa olinadi."
+            students=.github/students.json
+          fi
+          python3 .github/scripts/check_branch.py "$students" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  lint:
+    name: Lint va format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: gdlint va gdformat'ni o'rnatish
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lint"
+          "$RUNNER_TEMP/lint/bin/pip" install --quiet --only-binary :all: --require-hashes \
+            -r .github/requirements-lint.txt
+          echo "$RUNNER_TEMP/lint/bin" >> "$GITHUB_PATH"
+
+      - name: Lint (kod qoidalari)
+        run: gdlint .
+
+      # Yiqilsa, kompyuteringizda «gdformat .» buyrug'i hamma faylni o'zi to'g'rilaydi.
+      - name: Format (kod ko'rinishi)
+        if: always()
+        run: gdformat --diff .
+
+      - name: CI skriptlarining testlari
+        if: always()
+        run: python3 -m unittest discover -s .github/scripts
+
+  test:
+    name: Import va testlar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Godot'ni o'rnatish
+        run: .github/scripts/install_godot.sh
+
+      # Godot import paytida xato topsa ham 0 kod bilan tugashi mumkin, shuning uchun
+      # chiqqan matndan ham xato qidiriladi.
+      - name: Loyihani import qilish
+        run: |
+          timeout 300 godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -q "ERROR:" "$RUNNER_TEMP/import.log"; then
+            echo "Import xatosi bor, yuqoridagi ERROR qatorlariga qarang." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      # Bu fayllarni Godot o'zi yaratadi. Ular git'da bo'lmasa, har kompyuterda har xil chiqadi.
+      - name: .uid va .import fayllari commit qilinganmi
+        run: |
+          missing=$(git ls-files --others --exclude-standard -- '*.uid' '*.import')
+          if [[ -n "$missing" ]]; then
+            echo "Bu fayllarni ham commit qiling:" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "$missing" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      # Ikkala shart ham kerak: 0 kod va oxirgi NATIJA qatori. Aks holda test o'rtasida
+      # o'yinni yopib qo'ygan kod ham «o'tdi» bo'lib ko'rinadi.
+      - name: Unit testlar
+        run: |
+          log="$RUNNER_TEMP/test.log"
+          status=0
+          timeout 120 godot --headless --path . res://tests/run_tests.tscn 2>&1 | tee "$log" || status=$?
+          grep -E "^(O'TDI|YIQILDI|NATIJA|  - )" "$log" >> "$GITHUB_STEP_SUMMARY" || true
+          grep -q "^NATIJA: YASHIL" "$log"
+          exit "$status"
+
+  build:
+    name: Windows build
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Godot va Windows shablonlarini o'rnatish
+        run: .github/scripts/install_godot.sh templates
+
+      - name: Windows uchun yig'ish
+        run: |
+          mkdir -p build
+          timeout 600 godot --headless --path . --export-release "Windows" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -q "ERROR:" "$RUNNER_TEMP/build.log"; then
+            echo "Build xatosi bor, yuqoridagi ERROR qatorlariga qarang." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          test -s build/game-project.exe
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-build
+          path: build/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Ruleset'da majburiy check shu bitta job. U yuqoridagi hamma job muvaffaqiyatli
+  # tugagandagina yashil bo'ladi: yiqilgan, to'xtatilgan yoki o'tkazib yuborilgan job ham qizil qiladi.
+  ci:
+    name: ci
+    if: always()
+    needs: [branch, lint, test, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Yakuniy natija
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          {
+            echo "| Tekshiruv | Natija |"
+            echo "|---|---|"
+            jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"' <<< "$RESULTS"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
