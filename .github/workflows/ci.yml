@@ -101,16 +101,6 @@ jobs:
             exit 1
           fi
 
-      # Bu fayllarni Godot o'zi yaratadi. Ular git'da bo'lmasa, har kompyuterda har xil chiqadi.
-      - name: .uid va .import fayllari commit qilinganmi
-        run: |
-          missing=$(git ls-files --others --exclude-standard -- '*.uid' '*.import')
-          if [[ -n "$missing" ]]; then
-            echo "Bu fayllarni ham commit qiling:" | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "$missing" | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-
       # Ikkala shart ham kerak: 0 kod va oxirgi NATIJA qatori. Aks holda test o'rtasida
       # o'yinni yopib qo'ygan kod ham «o'tdi» bo'lib ko'rinadi.
       - name: Unit testlar
@@ -121,6 +111,17 @@ jobs:
           grep -E "^(O'TDI|YIQILDI|NATIJA|  - )" "$log" >> "$GITHUB_STEP_SUMMARY" || true
           grep -q "^NATIJA: YASHIL" "$log"
           exit "$status"
+
+      # Bu fayllarni Godot o'zi yaratadi. Ular git'da bo'lmasa, har kompyuterda har xil chiqadi.
+      - name: .uid va .import fayllari commit qilinganmi
+        if: always()
+        run: |
+          missing=$(git ls-files --others --exclude-standard -- '*.uid' '*.import')
+          if [[ -n "$missing" ]]; then
+            echo "Bu fayllarni ham commit qiling:" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "$missing" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
   build:
     name: Windows build
