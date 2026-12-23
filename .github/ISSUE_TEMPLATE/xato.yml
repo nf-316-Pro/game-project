@@ -1,0 +1,29 @@
+name: Xato
+description: O'yindagi yoki koddagi xato haqida xabar
+title: "[Xato] "
+body:
+  - type: textarea
+    id: nima
+    attributes:
+      label: Nima bo'ldi
+    validations:
+      required: true
+  - type: textarea
+    id: qadamlar
+    attributes:
+      label: Qanday takrorlash mumkin
+      placeholder: |
+        1. O'yinni ochaman
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: kutilgan
+    attributes:
+      label: Aslida nima bo'lishi kerak edi
+    validations:
+      required: true
+  - type: textarea
+    id: dalil
+    attributes:
+      label: Rasm, video yoki xato matni
