@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "nomi": "Taksi missiyasi",
+    "boshlanish_joyi": "Chorsu bozori",
+    "maqsad": "Mijozni olib, aeroportga yetkazish",
+    "vaqt_soniya": 300,
+    "mukofot_som": 50000
+  },
+  {
+    "id": 2,
+    "nomi": "Yetkazib berish",
+    "boshlanish_joyi": "Chilonzordagi restoran",
+    "maqsad": "Restorandan issiq oshni olib, Yunusoboddagi mijozga yetkazish",
+    "vaqt_soniya": 240,
+    "mukofot_som": 40000
+  },
+  {
+    "id": 3,
+    "nomi": "Poyga",
+    "boshlanish_joyi": "Amir Temur xiyoboni",
+    "maqsad": "Teleminoradagi marraga birinchi bo'lib yetib borish",
+    "vaqt_soniya": 180,
+    "mukofot_som": 100000
+  }
+]
