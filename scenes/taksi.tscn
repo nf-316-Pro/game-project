@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://cj57fu60q6l0v"]
+
+[ext_resource type="PackedScene" uid="uid://det67kbh0payb" path="res://assets/mashinalar/taksi.glb" id="1_taksi"]
+
+[sub_resource type="StandardMaterial3D" id="Material_yer"]
+albedo_color = Color(0.17, 0.17, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="Mesh_yer"]
+material = SubResource("Material_yer")
+size = Vector2(200, 200)
+
+[sub_resource type="ProceduralSkyMaterial" id="Material_osmon"]
+
+[sub_resource type="Sky" id="Sky_osmon"]
+sky_material = SubResource("Material_osmon")
+
+[sub_resource type="Environment" id="Environment_muhit"]
+background_mode = 2
+sky = SubResource("Sky_osmon")
+tonemap_mode = 2
+
+[node name="TaksiSahnasi" type="Node3D"]
+
+[node name="Taksi" parent="." instance=ExtResource("1_taksi")]
+
+[node name="Yer" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_yer")
+
+[node name="Quyosh" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.939693, -0.254171, 0.228856, 0.0, 0.669131, 0.743145, -0.34202, 0.698328, -0.628777, 0.0, 6.0, 0.0)
+shadow_enabled = true
+
+[node name="Kamera" type="Camera3D" parent="."]
+transform = Transform3D(-0.783498, -0.123404, 0.609018, 0.0, 0.980082, 0.198593, -0.621395, 0.155597, -0.767892, 4.6, 2.1, -5.8)
+fov = 33.0
+
+[node name="Muhit" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_muhit")
