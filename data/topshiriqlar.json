@@ -22,5 +22,50 @@
     "maqsad": "Teleminoradagi marraga birinchi bo'lib yetib borish",
     "vaqt_soniya": 180,
     "mukofot_som": 100000
+  },
+  {
+    "id": 4,
+    "nomi": "Spektaklga kech qolma",
+    "boshlanish_joyi": "Toshkent metro bekati",
+    "manzil_nomi": "Navoiy teatri",
+    "maqsad": "Bekatdagi aktyorni mashinaga olib, spektakl boshlanishidan oldin teatrga yetkazish",
+    "vaqt_soniya": 150,
+    "mukofot_som": 35000
+  },
+  {
+    "id": 5,
+    "nomi": "To'y mashinasi",
+    "boshlanish_joyi": "Chorsu bozori",
+    "manzil_nomi": "Toshkent City parki",
+    "maqsad": "Bezatilgan to'y mashinasida kelin-kuyovni park yonidagi to'yxonaga olib borish",
+    "vaqt_soniya": 240,
+    "mukofot_som": 50000
+  },
+  {
+    "id": 6,
+    "nomi": "10 ta mashina",
+    "boshlanish_joyi": "Buyuk ipak yo'li metro bekati",
+    "manzil_nomi": "Hamid Olimjon metro bekati",
+    "maqsad": "Bekat atrofidagi 10 ta mashinani o'g'irlab, yuk mashinasiga ortib, yashirin garajga olib borish",
+    "vaqt_soniya": 600,
+    "mukofot_som": 150000
+  },
+  {
+    "id": 7,
+    "nomi": "Shahar sayohati",
+    "boshlanish_joyi": "Oloy bozori",
+    "manzil_nomi": "Toshkent City parki",
+    "maqsad": "Sayyohlarni Amir Temur xiyoboni va Mustaqillik maydonidan o'tkazib, parkka olib borish",
+    "vaqt_soniya": 270,
+    "mukofot_som": 60000
+  },
+  {
+    "id": 8,
+    "nomi": "Avtobus ortidan",
+    "boshlanish_joyi": "Novza metro bekati",
+    "manzil_nomi": "Milliy stadion",
+    "maqsad": "Avtobusga yetib olib, muxlisga unutib qoldirgan chiptasini stadiongacha qaytarish",
+    "vaqt_soniya": 120,
+    "mukofot_som": 55000
   }
 ]
