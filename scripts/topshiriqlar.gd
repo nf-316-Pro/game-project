@@ -3,7 +3,7 @@ extends Control
 
 const FILE_PATH := "res://data/topshiriqlar.json"
 
-@onready var list: VBoxContainer = $List
+@onready var list: VBoxContainer = $Scroll/List
 
 
 func _ready() -> void:
