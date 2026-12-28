@@ -3,7 +3,7 @@ extends Control
 
 const FILE_PATH := "res://data/topshiriqlar.json"
 
-@onready var list: VBoxContainer = $List
+@onready var list: VBoxContainer = $Scroll/List
 
 
 func _ready() -> void:
@@ -26,6 +26,6 @@ func load_missions() -> Array:
 ## Bitta topshiriqning ekranda ko'rinadigan matni.
 func get_mission_text(mission: Dictionary) -> String:
 	# JSON'dagi sonlar kasr bo'lib keladi (300.0), int() ularni butun songa aylantiradi.
-	var seconds := int(mission["vaqt_soniya"])
-	var reward := int(mission["mukofot_som"])
+	var seconds := int(mission.get("vaqt_soniya", 0))
+	var reward := int(mission.get("mukofot_som", 0))
 	return "%s\nVaqt: %d soniya\nMukofot: %d so'm" % [mission["nomi"], seconds, reward]
