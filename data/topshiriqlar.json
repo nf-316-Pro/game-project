@@ -43,10 +43,10 @@
   },
   {
     "id": 6,
-    "nomi": "10 ta mashina",
+    "nomi": "Evakuator",
     "boshlanish_joyi": "Buyuk ipak yo'li metro bekati",
     "manzil_nomi": "Hamid Olimjon metro bekati",
-    "maqsad": "Bekat atrofidagi 10 ta mashinani o'g'irlab, yuk mashinasiga ortib, yashirin garajga olib borish",
+    "maqsad": "Evakuatorda noto'g'ri qo'yilgan 10 ta mashinani birma-bir olib, maxsus maydonchaga eltish",
     "vaqt_soniya": 600,
     "mukofot_som": 150000
   },

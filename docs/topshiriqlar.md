@@ -42,13 +42,13 @@
 - **Qachon yutqazadi:** 4 daqiqada (240 soniya) ulgurmasa yoki to'y mashinasini 3 marta urib olsa
 - **Mukofot:** 50 000 so'm
 
-## 6. 10 ta mashina
+## 6. Evakuator
 
 - **Qayerda boshlanadi:** Buyuk ipak yo'li metro bekati
 - **Manzil:** Hamid Olimjon metro bekati
-- **O'yinchi nima qiladi:** O'yinchi bekat atrofidan 10 ta mashinani birma-bir o'g'irlab, katta yuk mashinasiga ortadi, keyin Hamid Olimjon bekati yonidagi yashirin garajga olib boradi
-- **Qanday tugaydi:** 10 ta mashinaning hammasi garajga yetib borganda
-- **Qachon yutqazadi:** 10 daqiqada (600 soniya) ulgurmasa yoki politsiya ushlab olsa
+- **O'yinchi nima qiladi:** O'yinchi evakuatorda noto'g'ri qo'yilgan 10 ta mashinani birma-bir olib, Hamid Olimjon bekati yonidagi maxsus maydonchaga eltadi
+- **Qanday tugaydi:** 10 ta mashinaning hammasi maydonchaga yetib borganda
+- **Qachon yutqazadi:** 10 daqiqada (600 soniya) ulgurmasa
 - **Mukofot:** 150 000 so'm
 
 ## 7. Shahar sayohati
